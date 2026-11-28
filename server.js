@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const db = require('./db');
 
 const app = express();
 
@@ -10,6 +11,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/bootstrap', express.static(
     path.join(__dirname, 'node_modules', 'bootstrap', 'dist', 'css')
 ));
+
+// Read all pet records and send them to the browser as JSON.
+app.get('/api/pets', (req, res) => {
+    const pets = db.prepare('SELECT id, name, species FROM pets ORDER BY id').all();
+    res.json(pets);
+});
 
 app.listen(3000, 'localhost', () => {
     console.log('Pet Shop Manager is running at http://localhost:3000');
