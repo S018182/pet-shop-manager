@@ -28,4 +28,35 @@ async function loadPets() {
     }
 }
 
+const addPetForm = document.querySelector('#add-pet-form');
+const formMessage = document.querySelector('#form-message');
+
+addPetForm.addEventListener('submit', async (event) => {
+    // Keep the page open while JavaScript sends the form data.
+    event.preventDefault();
+    formMessage.textContent = '';
+
+    const name = document.querySelector('#pet-name').value;
+    const species = document.querySelector('#pet-species').value;
+
+    try {
+        const response = await fetch('/api/pets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, species })
+        });
+
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.error || 'Could not add the pet.');
+        }
+
+        addPetForm.reset();
+        formMessage.textContent = 'Pet added.';
+        await loadPets();
+    } catch (error) {
+        formMessage.textContent = error.message;
+    }
+});
+
 loadPets();

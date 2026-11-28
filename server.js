@@ -3,6 +3,7 @@ const path = require('node:path');
 const db = require('./db');
 
 const app = express();
+app.use(express.json());
 
 // Serve the website files from the public folder.
 app.use(express.static(path.join(__dirname, 'public')));
@@ -16,6 +17,22 @@ app.use('/bootstrap', express.static(
 app.get('/api/pets', (req, res) => {
     const pets = db.prepare('SELECT id, name, species FROM pets ORDER BY id').all();
     res.json(pets);
+});
+
+// Validate the form data and save a new pet to SQLite.
+app.post('/api/pets', (req, res) => {
+    const { name, species } = req.body ?? {};
+
+    if (typeof name !== 'string' || typeof species !== 'string' ||
+        !name.trim() || !species.trim()) {
+        return res.status(400).json({ error: 'Enter a name and species.' });
+    }
+
+    const result = db.prepare(
+        'INSERT INTO pets (name, species) VALUES (?, ?)'
+    ).run(name.trim(), species.trim());
+
+    res.status(201).json({ id: result.lastInsertRowid });
 });
 
 app.listen(3000, 'localhost', () => {
