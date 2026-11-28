@@ -35,6 +35,31 @@ app.post('/api/pets', (req, res) => {
     res.status(201).json({ id: result.lastInsertRowid });
 });
 
+// Update the pet identified by the ID in the URL.
+app.put('/api/pets/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const { name, species } = req.body ?? {};
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'Invalid pet ID.' });
+    }
+
+    if (typeof name !== 'string' || typeof species !== 'string' ||
+        !name.trim() || !species.trim()) {
+        return res.status(400).json({ error: 'Enter a name and species.' });
+    }
+
+    const result = db.prepare(
+        'UPDATE pets SET name = ?, species = ? WHERE id = ?'
+    ).run(name.trim(), species.trim(), id);
+
+    if (result.changes === 0) {
+        return res.status(404).json({ error: 'Pet not found.' });
+    }
+
+    res.json({ id });
+});
+
 app.listen(3000, 'localhost', () => {
     console.log('Pet Shop Manager is running at http://localhost:3000');
 });
