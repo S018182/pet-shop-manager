@@ -1,12 +1,14 @@
 # Pet Shop Manager
 
-A small website for practising CRUD with a database. CRUD stands for
-Create, Read, Update and Delete. The website currently lets users add,
-view and edit pet records. Deleting pets is planned for step 7.
+Pet Shop Manager is a small website for practising CRUD with a database.
+CRUD stands for Create, Read, Update and Delete. The website lets users
+add, view, edit and delete pet records. Each record has an ID, a name
+and a species.
 
 ## Running locally
 
-This project uses Node.js 26 and its built-in SQLite module.
+You need Node.js 26, which includes the SQLite module used by this project.
+
 Open PowerShell in the project folder and run:
 
 ```powershell
@@ -17,92 +19,103 @@ npm.cmd start
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 Press `Ctrl+C` in the terminal to stop the server.
 
-I use `npm.cmd` because PowerShell blocked the `npm.ps1` launcher on
-my computer.
+`npm.cmd ci` installs Express and Bootstrap using the versions in
+`package-lock.json`. I use `npm.cmd` because PowerShell blocked the
+`npm.ps1` launcher on my computer.
 
-The app creates `pets.db` when it first starts. A fresh copy starts
-with an empty pet list. Git ignores `pets.db` and `node_modules/`.
+The server creates `pets.db` on first run. A fresh copy starts with
+an empty pet list. Git ignores the local database and `node_modules/`.
 
 ## How it works
+
+The browser uses `fetch()` to send requests to Express. Express runs
+SQL against the SQLite database and sends a response back to the browser.
+After adding, editing or deleting a pet, the browser fetches the list
+again so it shows the latest records.
 
 | File | Purpose |
 | --- | --- |
 | `public/index.html` | Contains the page layout, pet form and pet list. |
 | `public/style.css` | Adds custom colours alongside Bootstrap. |
-| `public/script.js` | Loads the pet list and handles adding and editing pets. |
-| `server.js` | Runs Express and handles requests from the browser. |
-| `db.js` | Opens the SQLite database and creates the pets table if needed. |
+| `public/script.js` | Loads the pet list and handles adding, editing and deleting pets. |
+| `server.js` | Serves the website and handles the four CRUD routes. |
+| `db.js` | Opens `pets.db` and creates the `pets` table if needed. |
 
-### API routes
+## API routes
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/pets` | Uses `SELECT` to read pets and returns them as JSON. |
-| `POST` | `/api/pets` | Checks the name and species, then uses `INSERT` to add a pet. |
-| `PUT` | `/api/pets/:id` | Checks the details and uses `UPDATE` to edit the pet with that ID. |
+| CRUD action | Method | Route | What it does |
+| --- | --- | --- | --- |
+| Create | `POST` | `/api/pets` | Validates the name and species, then adds a record with `INSERT`. |
+| Read | `GET` | `/api/pets` | Reads the records with `SELECT` and returns them as JSON. |
+| Update | `PUT` | `/api/pets/:id` | Validates the details and uses `UPDATE` to change one record by ID. |
+| Delete | `DELETE` | `/api/pets/:id` | Uses `DELETE` to remove one record by ID. |
+
+The update and delete routes use `WHERE id = ?` to target a single pet.
+The `?` placeholders let the server pass values into SQL separately
+from the query itself.
 
 ## Development log
 
 ### Step 1: Create the first page
 
-I created an HTML page with a heading and an empty pet list. I gave
-the list an ID so JavaScript could find it later. I made the first
-Git commit and pushed it to GitHub.
+I created a basic HTML page with a heading and an empty pet list.
+I gave the list an ID so JavaScript could find it later. I made the
+first Git commit and pushed it to GitHub.
 
 ### Step 2: Set up Express and Bootstrap
 
-I installed Express and Bootstrap using npm. Express serves the
-website files and makes Bootstrap's CSS available to the browser.
-I used Bootstrap classes for the layout and added my own colours
-in `style.css`.
-
-**Test:** I started the server and opened the styled page at
-`http://localhost:3000`.
+I installed Express and Bootstrap using npm. Express serves the files
+in `public` and makes Bootstrap's CSS available to the browser.
+I used Bootstrap classes for the layout and added my own colours in
+`style.css`. I started the server and checked that the styled page loaded.
 
 ### Step 3: Create the SQLite database
 
-I created `db.js` to open `pets.db` and set up a `pets` table.
-Each pet has an ID, a name and a species. The ID identifies the
-correct pet even when two pets share a name.
+I created `db.js` to open `pets.db` and set up the `pets` table.
+The ID identifies the correct record even when two pets share a name.
 
-**Issue and fix:** My first test could not call `db.prepare()` because
-I had unsaved changes in `db.js`. I saved the file before retrying.
-
-**Test:** Insert Pip the rabbit, then use a separate Node command to
-check that Pip can be read back from the database.
+My first database test failed at `db.prepare()` because I had unsaved
+changes in `db.js`. I saved the file before retrying.
 
 ### Step 4: Display pets from the database
 
-I added `GET /api/pets` to read the records from SQLite and return
-them as JSON. In `script.js`, I used `fetch()` to request the data
-and created a list item for each pet.
-
-**Test:** Open `/api/pets` and check for Pip's record. Then open the
-home page and check that it shows `Pip (Rabbit)`.
+I added `GET /api/pets` to read the records from SQLite and return them
+as JSON. I used `fetch()` in `script.js` to request the records and
+created a list item for each pet.
 
 ### Step 5: Add pets through the website
 
 I added a form for the pet's name and species. JavaScript sends the
-form details to `POST /api/pets`. The server checks both fields and
-uses `INSERT` to save the pet. The browser then reloads the list.
-
-**Tests**
-- Add Milo the cat and check that he appears and stays listed after refreshing.
-- Submit a name made up of spaces and check that the app shows an error
-  and adds no record.
+details to `POST /api/pets`. The server checks both fields before
+saving the record, and the browser refreshes the list after a save.
 
 ### Step 6: Edit an existing pet
 
-I added an Edit button that fills the form with the selected pet's
-details. The browser remembers the pet's ID and sends a `PUT` request
-when I save. The SQL `WHERE` clause uses the ID to update one record.
+I reused the Add Pet form for editing. Clicking Edit fills the form
+with the selected pet's details. When I save, the browser sends a
+`PUT` request with that pet's ID. Cancel returns the form to Add mode.
 
-**Tests**
-- Rename Milo to Milo Junior and check that the new name stays after refreshing.
-- Start another edit, change a field and click Cancel. Check that the saved
-  details stay the same.
-- Add a new pet to check that the form still works in Add mode.
+The API returned Pip, Jimbo and Milo, but the home page showed an
+empty list. I updated the form element IDs to match `script.js`.
+The pet list and Edit buttons then appeared.
 
-**Issue and fix:** The API returned all three pets, but the page
-showed an empty list. I updated the form so its element IDs matched
-`script.js`. The pet list and Edit buttons then appeared.
+### Step 7: Delete pets
+
+I added a Delete button to each pet in the list. After confirmation,
+the browser sends a `DELETE` request with the selected pet's ID.
+The server removes the record from SQLite and the browser reloads
+the list. If the form was editing that pet, it returns to Add mode.
+
+## Final testing
+
+Use a new test pet called Nibbles so the existing records can stay in
+the database. Record what happened in the last column after each check.
+
+| Test | Expected result | Actual result |
+| --- | --- | --- |
+| Add Nibbles as a Hamster. | Nibbles appears immediately in the list. | |
+| Refresh the page. | Nibbles is still listed. | |
+| Edit the name to Nibbles Junior, save and refresh. | The updated name is still shown. | |
+| Click Delete on Nibbles Junior and cancel. | Nibbles Junior stays in the list. | |
+| Click Delete again, confirm and refresh. | Nibbles Junior is gone. The other pets are still listed. | |
+| Submit a name made up of spaces with a valid species. | An error appears and no pet is added. | |

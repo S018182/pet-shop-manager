@@ -3,23 +3,26 @@ const path = require('node:path');
 const db = require('./db');
 
 const app = express();
+
+// Read JSON sent by the Add and Edit forms.
 app.use(express.json());
 
-// Serve the website files from the public folder.
+// Serve the website files and Bootstrap CSS.
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Give the browser a URL for Bootstrap's installed CSS.
 app.use('/bootstrap', express.static(
     path.join(__dirname, 'node_modules', 'bootstrap', 'dist', 'css')
 ));
 
-// Read all pet records and send them to the browser as JSON.
+// Read all pets and send them to the browser as JSON.
 app.get('/api/pets', (req, res) => {
-    const pets = db.prepare('SELECT id, name, species FROM pets ORDER BY id').all();
+    const pets = db.prepare(
+        'SELECT id, name, species FROM pets ORDER BY id'
+    ).all();
+
     res.json(pets);
 });
 
-// Validate the form data and save a new pet to SQLite.
+// Create a pet after checking that both fields contain text.
 app.post('/api/pets', (req, res) => {
     const { name, species } = req.body ?? {};
 
@@ -35,7 +38,7 @@ app.post('/api/pets', (req, res) => {
     res.status(201).json({ id: result.lastInsertRowid });
 });
 
-// Update the pet identified by the ID in the URL.
+// Update the pet whose ID is in the URL.
 app.put('/api/pets/:id', (req, res) => {
     const id = Number(req.params.id);
     const { name, species } = req.body ?? {};
@@ -58,6 +61,26 @@ app.put('/api/pets/:id', (req, res) => {
     }
 
     res.json({ id });
+});
+
+// Delete only the pet whose ID matches the URL.
+app.delete('/api/pets/:id', (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'Invalid pet ID.' });
+    }
+
+    const result = db.prepare(
+        'DELETE FROM pets WHERE id = ?'
+    ).run(id);
+
+    if (result.changes === 0) {
+        return res.status(404).json({ error: 'Pet not found.' });
+    }
+
+    // A 204 response means the deletion succeeded and has no body.
+    res.status(204).end();
 });
 
 app.listen(3000, 'localhost', () => {
