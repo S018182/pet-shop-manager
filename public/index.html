@@ -10,22 +10,30 @@
 <body>
     <main class="container py-4">
         <h1 class="mb-4">Pet Shop Manager</h1>
+
         <form id="add-pet-form" class="mb-4">
-    <h2 id="form-heading" class="h4">Add a pet</h2>
+            <h2 id="form-heading" class="h4">Add a pet</h2>
 
-    <div class="mb-3">
-        <label for="pet-name" class="form-label">Name</label>
-        <input id="pet-name" class="form-control" required>
-    </div>
+            <div class="mb-3">
+                <label for="pet-name" class="form-label">Name</label>
+                <input id="pet-name" type="text" class="form-control" required>
+            </div>
 
-    <div class="mb-3">
-        <label for="pet-species" class="form-label">Species</label>
-        <input id="pet-species" class="form-control" required>
-    </div>
+            <div class="mb-3">
+                <label for="pet-species" class="form-label">Species</label>
+                <input id="pet-species" type="text" class="form-control" required>
+            </div>
 
-    <button type="submit" class="btn btn-primary">Add Pet</button>
-    <p id="form-message" class="mt-2" role="status"></p>
-</form>
+            <button id="save-pet-button" type="submit" class="btn btn-primary">
+                Add Pet
+            </button>
+            <button id="cancel-edit-button" type="button" class="btn btn-outline-secondary" hidden>
+                Cancel
+            </button>
+
+            <p id="form-message" class="mt-2" role="status"></p>
+        </form>
+
         <section class="card shadow-sm">
             <div class="card-body">
                 <h2 class="h4">Pets in the shop</h2>
@@ -33,6 +41,7 @@
             </div>
         </section>
     </main>
+
     <script src="/script.js"></script>
 </body>
 </html>

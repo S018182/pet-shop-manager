@@ -102,3 +102,7 @@ when I save. The SQL `WHERE` clause uses the ID to update one record.
 - Start another edit, change a field and click Cancel. Check that the saved
   details stay the same.
 - Add a new pet to check that the form still works in Add mode.
+
+**Issue and fix:** The API returned all three pets, but the page
+showed an empty list. I updated the form so its element IDs matched
+`script.js`. The pet list and Edit buttons then appeared.
